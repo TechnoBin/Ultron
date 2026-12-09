@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import {
-  Activity, ArrowUpRight, BarChart3, Bot, Check, ChevronRight, Clapperboard,
+  Activity, ArrowUpRight, Check, ChevronRight, Clapperboard,
   Clock3, Command, FileVideo2, FolderOpen, Gauge, LayoutDashboard, Plus,
   Radio, Search, Settings2, ShieldCheck, Sparkles, WandSparkles, Workflow,
   X, Youtube, Zap
@@ -27,23 +28,6 @@ const navItems: { label: Section; icon: typeof LayoutDashboard }[] = [
   { label: "Integrations", icon: Radio },
   { label: "Settings", icon: Settings2 },
 ];
-
-const starterStages = [
-  { id: "research", label: "Research topic and angle", status: "planned" },
-  { id: "script", label: "Write hook, script and CTA", status: "planned" },
-  { id: "storyboard", label: "Create scene-by-scene storyboard", status: "planned" },
-  { id: "assets", label: "Generate visual and audio assets", status: "blocked" },
-  { id: "edit", label: "Assemble video and captions", status: "blocked" },
-  { id: "review", label: "Human review and approval", status: "approval-required" },
-  { id: "publish", label: "Publish to YouTube", status: "approval-required" },
-];
-
-function statusLabel(status: string) {
-  if (status === "blocked") return "Needs setup";
-  if (status === "approval-required") return "Approval gate";
-  if (status === "planned") return "Planned";
-  return status;
-}
 
 export default function Home() {
   const [section, setSection] = useState<Section>("Overview");
@@ -76,7 +60,7 @@ export default function Home() {
     [briefs, query]
   );
 
-  async function createBrief(event: React.FormEvent<HTMLFormElement>) {
+  async function createBrief(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
     setSaving(true);
