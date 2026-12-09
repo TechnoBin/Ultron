@@ -17,6 +17,7 @@ type Brief = {
   style: string;
   createdAt: string;
   stages: { id: string; label: string; status: string }[];
+  script?: string;
 };
 
 type Section = "Overview" | "Workflows" | "Content library" | "Integrations" | "Settings";
@@ -37,6 +38,7 @@ export default function Home() {
   const [duration, setDuration] = useState("25");
   const [style, setStyle] = useState("Animated");
   const [saving, setSaving] = useState(false);
+  const [generatingId, setGeneratingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [health, setHealth] = useState<"checking" | "online" | "offline">("checking");
   const [query, setQuery] = useState("");
@@ -90,6 +92,26 @@ export default function Home() {
       setMessage(error instanceof Error ? error.message : "Something went wrong.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function generateScript(brief: Brief) {
+    setGeneratingId(brief.id);
+    setMessage("");
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idea: brief.idea, duration: brief.duration, style: brief.style }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "AI generation failed.");
+      setBriefs((current) => current.map((item) => item.id === brief.id ? { ...item, script: data.script } : item));
+      setMessage("AI script and storyboard generated and saved on this device.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "AI generation failed.");
+    } finally {
+      setGeneratingId(null);
     }
   }
 
@@ -177,7 +199,7 @@ export default function Home() {
           <section className="panel">
             <div className="panel-head"><div><h2>Production queue</h2><div className="panel-sub">{total} saved brief{total === 1 ? "" : "s"} · local browser storage</div></div><button className="secondary-btn" onClick={() => setShowCreate(true)}><Plus size={14} /> New brief</button></div>
             {briefs.length === 0 ? <div className="empty-state"><Workflow size={25} /><strong>No workflows yet</strong>Create your first brief to start the queue.</div> :
-              <div className="content-list">{briefs.map((brief) => <article className="content-card" key={brief.id}><div className="content-thumb"><Clapperboard size={20} /></div><div className="content-info"><strong>{brief.title}</strong><small>{brief.duration}s · {brief.style} · {new Date(brief.createdAt).toLocaleString()}</small><small>{brief.stages.length} stages · Assets and rendering need provider setup</small></div><span className="tag wait">Brief only</span></article>)}</div>}
+              <div className="content-list">{briefs.map((brief) => <article className="content-card" key={brief.id}><div className="content-thumb"><Clapperboard size={20} /></div><div className="content-info"><strong>{brief.title}</strong><small>{brief.duration}s · {brief.style} · {new Date(brief.createdAt).toLocaleString()}</small><small>{brief.stages.length} stages · {brief.script ? "AI script ready" : "Awaiting AI script"}</small>{brief.script && <details className="script-details"><summary>View generated script & storyboard</summary><pre>{brief.script}</pre></details>}<button className="secondary-btn ai-generate-btn" disabled={generatingId === brief.id} onClick={() => generateScript(brief)}><Sparkles size={13} /> {generatingId === brief.id ? "Generating..." : brief.script ? "Regenerate script" : "Generate with AI"}</button></div><span className={`tag ${brief.script ? "ready" : "wait"}`}>{brief.script ? "AI ready" : "Brief only"}</span></article>)}</div>}
             <div className="notice-bar">Current status: briefs are saved locally on this device. Background execution, cloud database persistence and media generation are not enabled yet.</div>
           </section>
         )}
