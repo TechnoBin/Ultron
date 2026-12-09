@@ -8,9 +8,10 @@ ULTRON is a mobile-first control center for planning, producing, reviewing and e
 
 - Responsive dark command-center dashboard.
 - Create and save video briefs in the browser.
-- Workflow queue with local persistence.
-- A deterministic brief-planning API endpoint.
+- Workflow queue and content library with local persistence.
+- Deterministic brief-planning API endpoint.
 - Health-check endpoint for deployment verification.
+- Automated production-build workflow in GitHub Actions.
 - Clear separation between working features and integrations that still need credentials.
 
 ## Planned production pipeline
@@ -24,16 +25,28 @@ ULTRON is a mobile-first control center for planning, producing, reviewing and e
 7. YouTube upload / scheduling.
 8. Analytics and iteration.
 
-## Run locally or in Codespaces
+## Run in GitHub Codespaces
 
 Requirements: Node.js 20.9+.
+
+1. Open the repository on GitHub.
+2. Choose **Code → Codespaces → Create codespace on main**.
+3. In the terminal, run:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+4. Open the forwarded port 3000 preview.
+
+## Deploy with Vercel
+
+1. Sign in at https://vercel.com/ using GitHub.
+2. Import the `TechnoBin/Ultron` repository.
+3. Keep the detected Next.js framework and default build settings.
+4. Deploy. No environment variables are required for the current starter.
+5. Add provider secrets later under Vercel Project Settings → Environment Variables.
 
 ## Environment
 
@@ -43,9 +56,11 @@ Copy `.env.example` to `.env.local` when configuring integrations. Never commit 
 
 The current version is a working planning dashboard and API foundation. It does **not** claim to generate finished videos, call paid AI APIs, or publish to YouTube yet. Those production adapters require provider credentials, quota checks, storage and background-job infrastructure. Publishing must remain behind explicit user approval.
 
+The connected vidIQ and Windsor.ai accounts in a separate ChatGPT workspace do not automatically authenticate this website. ULTRON needs its own approved integration setup.
+
 ## Zero-cost design principles
 
-- Prefer free tiers and local/browser persistence during development.
+- Prefer free tiers and browser persistence during development.
 - Never silently activate paid services.
 - Keep provider keys server-side.
 - Make usage limits and job failures visible.
