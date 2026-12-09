@@ -65,3 +65,16 @@ The connected vidIQ and Windsor.ai accounts in a separate ChatGPT workspace do n
 - Keep provider keys server-side.
 - Make usage limits and job failures visible.
 - Require human approval before public uploads.
+
+
+## AI script generation
+
+The Workflows page can generate a production-ready Shorts script and scene-by-scene storyboard through an OpenAI-compatible Chat Completions API. The API key stays server-side.
+
+Configure these environment variables in **Codespaces → Settings → Secrets and variables → Codespaces** (or your deployment host):
+
+- `AI_API_KEY`: provider API key
+- `AI_MODEL`: exact model identifier from that provider
+- `AI_BASE_URL`: optional API base URL; defaults to `https://api.openai.com/v1`
+
+After adding or changing Codespaces secrets, restart the dev server. No provider is enabled until you supply credentials. Free-tier quotas and rate limits depend on the provider; this does not promise unlimited free generation. The generated script is saved in this browser's local storage. Video/image generation, rendering, cloud persistence, and YouTube upload are still separate future stages. Publishing remains a manual approval step.
